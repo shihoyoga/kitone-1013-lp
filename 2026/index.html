@@ -239,11 +239,11 @@ footer{text-align:center;font-size:15px;padding-bottom:calc(36px + env(safe-area
 .mb{background:transparent!important;box-shadow:none!important;width:84px!important;height:auto!important;padding:0!important;filter:drop-shadow(0 3px 0 rgba(31,58,43,.25))}
 .mb img{width:84px!important}.mb span{font-family:Kanata,sans-serif;font-size:13px;letter-spacing:.12em;color:var(--pine);background:var(--card);border-radius:12px 14px 10px 16px;padding:0 8px;margin-top:-6px;rotate:-4deg}
 @media(max-width:600px){.mb{width:70px!important}.mb img{width:70px!important}}
-.gal{display:block!important;overflow:hidden!important;padding:22px 0 30px!important;margin-inline:calc(-1*max(5vw,16px))}
-.gtrack{display:flex;width:max-content;animation:gflow 70s linear infinite}.gal:hover .gtrack{animation-play-state:paused}
+.gal{display:block!important;overflow-x:auto!important;scroll-snap-type:none!important;-webkit-overflow-scrolling:touch;cursor:grab;padding:22px 0 30px!important;margin-inline:calc(-1*max(5vw,16px))}
+.gtrack{display:flex;width:max-content}.gal.drag{cursor:grabbing;user-select:none}.gal img{-webkit-user-drag:none}
 .gtrack .pol{margin-right:18px}
 @keyframes gflow{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.gal{overflow-x:auto!important}.gtrack{animation:none}}
+
 .enrg{margin:0 0 14px;font-size:18px;line-height:1.8}
 .stamp .ring{animation:none!important;opacity:.9}.stamp .ring text{fill:#d2ad62;font-size:17px;letter-spacing:2px}
 .stamp .core{animation:none!important;background:#fbf3e6;color:var(--red);box-shadow:0 0 0 2px var(--gold);rotate:-6deg}.stamp .core b{color:var(--red)!important}
@@ -521,7 +521,7 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-size:16px
         <dl class="info">
           <dt>日時</dt><dd>12/12（土）13:00〜16:30</dd>
           <dt>会場</dt><dd>Uemachi San,c 2階（大阪・上本町）</dd>
-          <dt>対象</dt><dd>大人の女性（今回はお子さま連れ不可）</dd>
+          <dt>対象</dt><dd>大人の女性</dd>
           <dt>参加費</dt><dd>8,800円（税込）</dd>
           <dt>定員</dt><dd>15名 <b class="hotline">残り2名！</b></dd>
         </dl>
@@ -678,4 +678,21 @@ body{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-size:16px
 }
 </script>
 
+<script>
+(()=>{const g=document.getElementById('gal');if(!g)return;const t=g.querySelector('.gtrack');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let hold=0,pos=0,last=0,vis=true;
+const half=()=>t.scrollWidth/2;
+const wrap=()=>{const h=half();if(g.scrollLeft>=h)g.scrollLeft-=h;else if(g.scrollLeft<=0)g.scrollLeft+=h;pos=g.scrollLeft};
+const pause=ms=>{hold=performance.now()+ms};
+['pointerdown','touchstart','wheel'].forEach(e=>g.addEventListener(e,()=>pause(2500),{passive:true}));
+g.addEventListener('scroll',()=>{if(performance.now()<hold){wrap()}},{passive:true});
+let dx=null,sl=0;g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=g.scrollLeft;g.classList.add('drag')});
+addEventListener('pointermove',e=>{if(dx===null)return;g.scrollLeft=sl-(e.clientX-dx);pause(2500)});
+addEventListener('pointerup',()=>{dx=null;g.classList.remove('drag')});
+g.addEventListener('mouseenter',()=>pause(1e9));g.addEventListener('mouseleave',()=>pause(800));
+new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(g);
+pos=1;g.scrollLeft=1;
+const step=now=>{const d=Math.min(now-last,50);last=now;if(!still&&vis&&now>hold&&dx===null){pos+=d*0.045;g.scrollLeft=pos;wrap()}else pos=g.scrollLeft;requestAnimationFrame(step)};
+requestAnimationFrame(n=>{last=n;step(n)});})();
+</script>
 </body></html>
